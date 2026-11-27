@@ -32,6 +32,31 @@ jobs:
       - name: Extract project
         run: unzip -o ChickenMenuDemo.zip
 
+      - name: Fix JVM targets
+        working-directory: chicken_menu_demo
+        run: |
+          python3 - <<'PY'
+          p = "app/build.gradle.kts"
+          s = open(p).read()
+
+          if "compileOptions" not in s:
+              s = s.replace(
+                  "android {",
+                  """android {
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+              kotlinOptions {
+                  jvmTarget = "17"
+              }
+          """,
+                  1
+              )
+
+          open(p, "w").write(s)
+          PY
+
       - name: Build APK
         working-directory: chicken_menu_demo
         run: gradle assembleDebug
